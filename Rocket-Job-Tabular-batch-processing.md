@@ -98,18 +98,14 @@ end
 
 ## Tabular Input
 
-When a job only receives Tabular data as input for processing.
+When a job only receives Tabular data as input for processing, but does not output any tabular data.
 
 ~~~ruby
 class ImportJob < RocketJob::Job
   include RocketJob::Plugins::Batch
-  include RocketJob::Plugins::Batch::Tabular::Output
+  include RocketJob::Plugins::Batch::Tabular::Input
   
-    
-  # Specify the stage at which to write the output header,
-  # or use a custom method to calculate a custom output header.
-  before_batch :tabular_output_write_header
-  
+  self.tabular_input_header = %w(first second third)
 end 
 ~~~
 
