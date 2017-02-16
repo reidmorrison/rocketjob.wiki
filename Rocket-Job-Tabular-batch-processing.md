@@ -92,8 +92,8 @@ class TabularJob < RocketJob::Job
   # or use a custom method to calculate a custom output header.
   before_batch :tabular_output_write_header
 
+  # Add 1 to First, 2 to Second and 3 to Third
   def perform(record)
-    ap record
     [record[0].to_i + 1, record[1].to_i + 2, record[2].to_i + 3]
   end
 end
