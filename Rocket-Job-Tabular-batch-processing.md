@@ -78,22 +78,38 @@ Tabular supports any parser that responds to #parse and #render, see `RocketJob:
 When a job needs to output Tabular data.
 
 ~~~ruby
-class Cron::ExportJob < RocketJob::Job
+class TabularJob < RocketJob::Job
   include RocketJob::Plugins::Batch
   include RocketJob::Plugins::Batch::Tabular::Output
-  
+
+  self.slice_size            = 1
+  self.collect_output        = true
+
   # Specify the output header.
   self.tabular_output_header = ['First', 'Second', 'Third']
-  
+
   # Specify the stage at which to write the output header,
   # or use a custom method to calculate a custom output header.
   before_batch :tabular_output_write_header
-  
+
   def perform(record)
-    # Perform work, then return an Array, Hash, or CSV String 
-    [1,2,3]
+    ap record
+    [record[0].to_i + 1, record[1].to_i + 2, record[2].to_i + 3]
   end
 end
+
+job = TabularJob.new
+job.upload do |stream|
+  stream << [1, 2, 3]
+  stream << [9, 1, 5]
+  stream << [4, 5, 2]
+end
+job.perform_now
+job
+
+ios = StringIO.new
+job.download(ios)
+puts ios.string
 ~~~
 
 ## Tabular Input
