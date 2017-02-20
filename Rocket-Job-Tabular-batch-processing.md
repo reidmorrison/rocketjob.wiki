@@ -117,12 +117,25 @@ puts ios.string
 When a job only receives Tabular data as input for processing, but does not output any tabular data.
 
 ~~~ruby
-class ImportJob < RocketJob::Job
+file_name = 'data.csv'
+
+class CSVJob < RocketJob::Job
   include RocketJob::Plugins::Batch
   include RocketJob::Plugins::Batch::Tabular::Input
-  
-  self.tabular_input_header = %w(first second third)
-end 
+
+  def perform(record)
+    puts record.inspect
+  end
+end
+
+job = CSVJob.new
+job.upload(file_name)
+
+# Run the job now in this process
+job.perform_now
+
+# Or, queue it up for processing
+job.save!
 ~~~
 
 ## Tabular (Input and Output)
