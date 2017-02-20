@@ -73,6 +73,30 @@ tabular.render({"third" => "3", "first_field" => "1"})
 
 Tabular supports any parser that responds to #parse and #render, see `RocketJob::Utility::CSVRow` for an example.
 
+## Tabular Input
+
+When a job only receives Tabular data as input for processing, but does not output any tabular data.
+
+~~~ruby
+class CSVJob < RocketJob::Job
+  include RocketJob::Plugins::Batch
+  include RocketJob::Plugins::Batch::Tabular::Input
+
+  def perform(record)
+    puts record.inspect
+  end
+end
+
+job = CSVJob.new
+job.upload('data.csv')
+
+# Run the job now in this process
+job.perform_now
+
+# Or, queue it up for processing
+job.save!
+~~~
+
 ## Tabular Output
 
 When a job needs to output Tabular data.
@@ -110,32 +134,6 @@ job
 ios = StringIO.new
 job.download(ios)
 puts ios.string
-~~~
-
-## Tabular Input
-
-When a job only receives Tabular data as input for processing, but does not output any tabular data.
-
-~~~ruby
-file_name = 'data.csv'
-
-class CSVJob < RocketJob::Job
-  include RocketJob::Plugins::Batch
-  include RocketJob::Plugins::Batch::Tabular::Input
-
-  def perform(record)
-    puts record.inspect
-  end
-end
-
-job = CSVJob.new
-job.upload(file_name)
-
-# Run the job now in this process
-job.perform_now
-
-# Or, queue it up for processing
-job.save!
 ~~~
 
 ## Tabular (Input and Output)
